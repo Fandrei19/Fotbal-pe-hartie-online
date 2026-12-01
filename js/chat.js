@@ -45,6 +45,7 @@
 
         function receiveChat(msg) {
             addChatMessage(msg, false);
+            playSoundEffect(messageSound, 'message notification');
             const win = document.getElementById('chat-window');
             if (win.style.display === 'none' || win.style.display === '') {
                 document.getElementById('chat-btn').classList.add('has-new');

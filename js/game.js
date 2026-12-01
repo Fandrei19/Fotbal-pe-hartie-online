@@ -1,5 +1,7 @@
         const statusEl = document.getElementById('status');
         const msgEl = document.getElementById('message');
+        let wasMyTurn = false;
+
         function startGameOnline() {
             document.getElementById('connection-screen').style.display = 'none';
             document.getElementById('game-container').style.display = 'flex';
@@ -44,6 +46,7 @@
             visitedEdges.clear(); visitedNodes.clear();
             initBoundaries(); visitedNodes.add(`${currentPos.x},${currentPos.y}`);
             gameOver = false; myVoteRematch = false; opVoteRematch = false;
+            wasMyTurn = false;
             document.getElementById('rematch-area').style.display = 'none';
             document.getElementById('btn-rematch').disabled = false;
             document.getElementById('rematch-status').innerText = "Match over!";
@@ -71,7 +74,10 @@
 
         function processMove(gx, gy, isMyInput) {
             if (isValidMove(gx, gy)) {
-                if (isMyInput) sendMove(gx, gy);
+                if (isMyInput) {
+                    sendMove(gx, gy);
+                    playSoundEffect(drawSound, 'line draw');
+                }
                 const edge = `${currentPos.x},${currentPos.y}-${gx},${gy}`; visitedEdges.add(edge);
                 const targetKey = `${gx},${gy}`; const isBounce = visitedNodes.has(targetKey);
                 currentPos = {x: gx, y: gy}; visitedNodes.add(targetKey);
@@ -116,14 +122,18 @@
 
         function updateUI() {
             if(gameOver) return;
-            const turnName = currentPlayer === myPlayerIndex ? myName : opponentName;
+            const isMyTurn = currentPlayer === myPlayerIndex;
+            const turnName = isMyTurn ? myName : opponentName;
             statusEl.innerText = `${turnName}'s turn`;
             statusEl.className = currentPlayer === 1 ? 'p1-text' : 'p2-text';
-            if (currentPlayer === myPlayerIndex) {
+            if (isMyTurn) {
+                if (!wasMyTurn) playSoundEffect(turnSound, 'your turn');
+                wasMyTurn = true;
                 msgEl.innerText = "Your turn!"; msgEl.style.color = "#27ae60";
                 // Custom black cursor
                 canvas.style.cursor = "url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M12 2v20M2 12h20\" stroke=\"%23000000\" stroke-width=\"3\"/></svg>') 12 12, crosshair";
             } else {
+                wasMyTurn = false;
                 msgEl.innerText = `Waiting for ${opponentName}...`; msgEl.style.color = "#7f8c8d"; canvas.style.cursor = "not-allowed";
             }
         }

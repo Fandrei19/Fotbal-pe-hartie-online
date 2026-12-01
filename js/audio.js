@@ -3,6 +3,9 @@
         const bgMusic = document.getElementById('bg-music');
         const startWhistle = document.getElementById('start-whistle');
         const goalCheer = document.getElementById('goal-cheer');
+        const messageSound = document.getElementById('message-sound');
+        const drawSound = document.getElementById('draw-sound');
+        const turnSound = document.getElementById('turn-sound');
         const musicVolume = document.getElementById('music-volume');
         const musicVolumeValue = document.getElementById('music-volume-value');
         let isPlaying = false;
