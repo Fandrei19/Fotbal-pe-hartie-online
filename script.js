@@ -1,11 +1,27 @@
         // --- MUZICA ---
         const musicBtn = document.getElementById('music-toggle');
         const bgMusic = document.getElementById('bg-music');
+        const startWhistle = document.getElementById('start-whistle');
+        const goalCheer = document.getElementById('goal-cheer');
         const musicVolume = document.getElementById('music-volume');
         const musicVolumeValue = document.getElementById('music-volume-value');
         let isPlaying = false;
         let isStartingMusic = false;
         bgMusic.volume = Number(musicVolume.value) / 100;
+
+        function playSoundEffect(audio, description) {
+            audio.currentTime = 0;
+            const playback = audio.play();
+            if (playback) {
+                playback.catch(error => {
+                    if (error.name === 'NotAllowedError') {
+                        console.warn(`Redarea sunetului "${description}" a fost blocată de browser.`, error);
+                        return;
+                    }
+                    console.error(`Nu s-a putut reda sunetul "${description}".`, error);
+                });
+            }
+        }
 
         function updateMusicButton(playing) {
             const label = playing ? 'Oprește muzica' : 'Pornește muzica';
@@ -435,6 +451,7 @@
             document.getElementById('rematch-status').innerText = "Meci terminat!";
             msgEl.innerText = "";
             updateUI(); resizeCanvas();
+            playSoundEffect(startWhistle, 'fluierul de start');
         }
 
         function getMousePos(evt) {
@@ -615,7 +632,10 @@
             nextRoundStarter = winnerId === 1 ? 2 : 1;
             if (winnerId === 1) scoreP1++; else scoreP2++;
             updateScoreUI();
-            if (!isBlock) startGoalConfetti();
+            if (!isBlock) {
+                playSoundEffect(goalCheer, 'aplauzele de la gol');
+                startGoalConfetti();
+            }
 
             const winName = winnerId === 1 ? p1NameDisplay : p2NameDisplay;
             statusEl.innerText = isBlock ? `BLOCAJ! ${winName} Câștigă!` : `GOL! ${winName} Câștigă!`;

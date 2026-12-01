@@ -14,7 +14,7 @@ Deschide [jocul](https://fandrei19.github.io/Fotbal-pe-hartie-online/).
 
 - Meciuri online cu doi jucători, scor și revanșă
 - Chat în timpul jocului
-- Muzică de fundal cu control de volum
+- Muzică de fundal cu control de volum și efecte sonore la start și gol
 
 ## Tehnologii
 
