@@ -84,7 +84,11 @@
 
         window.onload = function() {
             resizeCanvas();
-            window.addEventListener('resize', resizeCanvas);
+            resizeConfettiCanvas();
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                resizeConfettiCanvas();
+            });
             const urlParams = new URLSearchParams(window.location.search);
             const gameId = urlParams.get('game');
             if (gameId) {
@@ -303,8 +307,13 @@
 
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
         const statusEl = document.getElementById('status');
         const msgEl = document.getElementById('message');
+        const confettiColors = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6', '#f39c12'];
+        let confettiParticles = [];
+        let confettiAnimationFrame = null;
 
         let cellSize = 40; let offsetX = 20; let offsetY = 40;
         const gridW = 8; const gridH = 10;
@@ -330,6 +339,75 @@
             const scaleFactor = finalW / ORIGINAL_LOGICAL_WIDTH;
             cellSize = 40 * scaleFactor; offsetX = 20 * scaleFactor; offsetY = 40 * scaleFactor;
             draw();
+        }
+
+        function resizeConfettiCanvas() {
+            const pixelRatio = window.devicePixelRatio || 1;
+            confettiCanvas.width = Math.round(window.innerWidth * pixelRatio);
+            confettiCanvas.height = Math.round(window.innerHeight * pixelRatio);
+            confettiCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        }
+
+        function startGoalConfetti() {
+            const rect = canvas.getBoundingClientRect();
+            const goal = gridToPixel(currentPos.x, currentPos.y);
+            const originX = rect.left + goal.x * (rect.width / canvas.width);
+            const originY = rect.top + goal.y * (rect.height / canvas.height);
+
+            confettiParticles = Array.from({ length: 140 }, () => {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 3 + Math.random() * 6;
+                return {
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.5,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: (Math.random() - 0.5) * 0.24,
+                    width: 3 + Math.random() * 4,
+                    height: 5 + Math.random() * 7,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    life: 110 + Math.random() * 60
+                };
+            });
+
+            if (confettiAnimationFrame === null) {
+                confettiAnimationFrame = requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            const remainingParticles = [];
+
+            confettiParticles.forEach(particle => {
+                particle.vx *= 0.992;
+                particle.vy += 0.12;
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.rotation += particle.rotationSpeed;
+                particle.life--;
+
+                if (particle.life <= 0 || particle.y > window.innerHeight + 20 ||
+                    particle.x < -20 || particle.x > window.innerWidth + 20) return;
+
+                confettiCtx.save();
+                confettiCtx.globalAlpha = Math.min(1, particle.life / 18);
+                confettiCtx.translate(particle.x, particle.y);
+                confettiCtx.rotate(particle.rotation);
+                confettiCtx.fillStyle = particle.color;
+                confettiCtx.fillRect(-particle.width / 2, -particle.height / 2, particle.width, particle.height);
+                confettiCtx.restore();
+                remainingParticles.push(particle);
+            });
+
+            confettiParticles = remainingParticles;
+            if (confettiParticles.length) {
+                confettiAnimationFrame = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                confettiAnimationFrame = null;
+            }
         }
 
         function addSolidEdge(x1, y1, x2, y2) { visitedEdges.add(`${x1},${y1}-${x2},${y2}`); visitedEdges.add(`${x2},${y2}-${x1},${y1}`); }
@@ -535,6 +613,7 @@
             gameOver = true;
             if (winnerId === 1) scoreP1++; else scoreP2++;
             updateScoreUI();
+            if (!isBlock) startGoalConfetti();
 
             const winName = winnerId === 1 ? p1NameDisplay : p2NameDisplay;
             statusEl.innerText = isBlock ? `BLOCAJ! ${winName} Câștigă!` : `GOL! ${winName} Câștigă!`;
