@@ -7,7 +7,41 @@
         const musicVolumeValue = document.getElementById('music-volume-value');
         let isPlaying = false;
         let isStartingMusic = false;
+        let musicAudioContext = null;
+        let musicGainNode = null;
         bgMusic.volume = Number(musicVolume.value) / 100;
+
+        function supportsNativeVolumeControl() {
+            const originalVolume = bgMusic.volume;
+            const testVolume = originalVolume === 0.25 ? 0.75 : 0.25;
+            bgMusic.volume = testVolume;
+            const isSupported = Math.abs(bgMusic.volume - testVolume) < 0.001;
+            bgMusic.volume = originalVolume;
+            return isSupported;
+        }
+
+        const nativeVolumeControl = supportsNativeVolumeControl();
+
+        function setupMusicVolumeControl() {
+            const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextConstructor) return;
+
+            musicAudioContext = new AudioContextConstructor();
+            const source = musicAudioContext.createMediaElementSource(bgMusic);
+            musicGainNode = musicAudioContext.createGain();
+            musicGainNode.gain.value = Number(musicVolume.value) / 100;
+            source.connect(musicGainNode);
+            musicGainNode.connect(musicAudioContext.destination);
+            bgMusic.volume = 1;
+        }
+
+        function setMusicVolume(volume) {
+            if (musicGainNode) {
+                musicGainNode.gain.setTargetAtTime(volume, musicAudioContext.currentTime, 0.015);
+            } else {
+                bgMusic.volume = volume;
+            }
+        }
 
         function playSoundEffect(audio, description) {
             audio.currentTime = 0;
@@ -25,7 +59,7 @@
 
         function updateMusicButton(playing) {
             const label = playing ? 'Oprește muzica' : 'Pornește muzica';
-            const isAudible = playing && bgMusic.volume > 0;
+            const isAudible = playing && Number(musicVolume.value) > 0;
             musicBtn.classList.toggle('playing', isAudible);
             musicBtn.classList.toggle('muted', !isAudible);
             musicBtn.setAttribute('aria-label', label);
@@ -37,10 +71,15 @@
             if (isPlaying || isStartingMusic) return;
             isStartingMusic = true;
             try {
-                await bgMusic.play();
+                if (!nativeVolumeControl && !musicGainNode) setupMusicVolumeControl();
+                const resumeAudioContext = musicAudioContext && musicAudioContext.state !== 'running'
+                    ? musicAudioContext.resume()
+                    : Promise.resolve();
+                await Promise.all([resumeAudioContext, bgMusic.play()]);
                 isPlaying = true;
                 updateMusicButton(true);
             } catch (error) {
+                bgMusic.pause();
                 isPlaying = false;
                 updateMusicButton(false);
                 if (error.name !== 'NotAllowedError') {
@@ -54,7 +93,7 @@
 
         musicVolume.addEventListener('input', () => {
             const volume = Number(musicVolume.value);
-            bgMusic.volume = volume / 100;
+            setMusicVolume(volume / 100);
             musicVolumeValue.textContent = `${volume}%`;
             musicVolume.setAttribute('aria-valuetext', `${volume}%`);
             updateMusicButton(isPlaying);
