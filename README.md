@@ -20,6 +20,16 @@ Deschide [jocul](https://fandrei19.github.io/Fotbal-pe-hartie-online/).
 
 HTML, CSS, JavaScript și PeerJS.
 
+## Structura proiectului
+
+- `css/style.css` — stilurile interfeței
+- `js/audio.js` — muzică și efecte sonore
+- `js/network.js` — conectare PeerJS și mesaje de rețea
+- `js/game.js` — ture, reguli, scor și revanșe
+- `js/chat.js` — chatul dintre jucători
+- `js/board.js` — terenul, desenarea canvasului și confetti
+- `sounds/` — fișierele audio
+
 ## Credit muzical
 
 Melodie de [ISAo pe OpenGameArt](https://opengameart.org/users/isao).
