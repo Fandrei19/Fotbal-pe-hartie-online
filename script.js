@@ -2,10 +2,32 @@
         const musicBtn = document.getElementById('music-toggle');
         const bgMusic = document.getElementById('bg-music');
         let isPlaying = false;
-        musicBtn.addEventListener('click', () => {
-            if(isPlaying) { bgMusic.pause(); musicBtn.textContent = '🎵'; musicBtn.classList.remove('playing'); }
-            else { bgMusic.play().catch(e=>alert("Activează sunetul!")).then(()=>{ musicBtn.textContent = '🔊'; musicBtn.classList.add('playing'); }); }
-            isPlaying = !isPlaying;
+        function updateMusicButton(playing) {
+            const label = playing ? 'Oprește muzica' : 'Pornește muzica';
+            musicBtn.classList.toggle('playing', playing);
+            musicBtn.classList.toggle('muted', !playing);
+            musicBtn.setAttribute('aria-label', label);
+            musicBtn.setAttribute('aria-pressed', String(playing));
+            musicBtn.title = label;
+        }
+        musicBtn.addEventListener('click', async () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                isPlaying = false;
+                updateMusicButton(false);
+                return;
+            }
+
+            try {
+                await bgMusic.play();
+                isPlaying = true;
+                updateMusicButton(true);
+            } catch (error) {
+                isPlaying = false;
+                updateMusicButton(false);
+                console.error('Nu s-a putut reda muzica.', error);
+                alert('Nu s-a putut reda melodia. Verifică dacă fișierul music.mp3 există lângă joc.');
+            }
         });
 
         // --- GLOBAL VARS ---

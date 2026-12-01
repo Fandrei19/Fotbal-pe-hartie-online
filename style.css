@@ -64,9 +64,9 @@
         .score-p2 { color: #3498db; }
 
         #music-toggle {
+            position: relative;
             background: rgba(255, 255, 255, 0.7);
             border: 1px solid #ccc;
-            font-size: 1.2rem;
             padding: 0;
             width: 36px;
             height: 36px;
@@ -75,6 +75,44 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            color: #2c3e50;
+        }
+        .volume-icon {
+            position: relative;
+            display: block;
+            width: 24px;
+            height: 24px;
+        }
+        .volume-icon::before {
+            content: "";
+            position: absolute;
+            left: 2px;
+            top: 7px;
+            width: 14px;
+            height: 10px;
+            background: currentColor;
+            clip-path: polygon(0 30%, 35% 30%, 100% 0, 100% 100%, 35% 70%, 0 70%);
+        }
+        .volume-icon::after {
+            content: "";
+            position: absolute;
+            left: 13px;
+            top: 5px;
+            width: 8px;
+            height: 14px;
+            border-right: 2px solid currentColor;
+            border-radius: 0 50% 50% 0;
+        }
+        #music-toggle.muted .volume-icon::after {
+            left: 15px;
+            top: 6px;
+            width: 10px;
+            height: 12px;
+            border: 0;
+            border-radius: 0;
+            background:
+                linear-gradient(45deg, transparent 44%, currentColor 45% 55%, transparent 56%),
+                linear-gradient(-45deg, transparent 44%, currentColor 45% 55%, transparent 56%);
         }
         #music-toggle.playing {
              background: #27ae60; color: white; border-color: #219d54;
