@@ -54,6 +54,7 @@
         function getMyName() { const val = document.getElementById('username').value.trim(); return val || "Jucător"; }
 
         function createGame() {
+            myPlayerIndex = 1;
             myName = getMyName();
             document.getElementById('error-msg').style.display = 'none';
             document.getElementById('btn-create').disabled = true;
@@ -75,7 +76,6 @@
                     if (peer !== hostPeer) return;
                     conn = c;
                     setupConnection();
-                    myPlayerIndex = 1;
                 });
                 hostPeer.on('error', (err) => {
                     if (peer !== hostPeer) return;
@@ -105,14 +105,19 @@
         }
 
         function joinGameAuto(hostId) {
+            myPlayerIndex = 2;
             myName = getMyName();
             document.getElementById('error-msg').style.display = 'none';
             document.getElementById('loading').style.display = 'block';
             document.getElementById('btn-join').disabled = true;
             document.getElementById('username').disabled = true;
-            peer = new Peer(null, peerConfig);
-            peer.on('open', () => { conn = peer.connect(hostId, { reliable: true }); setupConnection(); myPlayerIndex = 2; });
-            peer.on('error', (err) => showError(err.type));
+            const joiningPeer = new Peer(null, peerConfig);
+            peer = joiningPeer;
+            joiningPeer.on('open', () => {
+                conn = joiningPeer.connect(hostId, { reliable: true });
+                setupConnection();
+            });
+            joiningPeer.on('error', (err) => showError(err.type));
         }
 
         function setupConnection() {
@@ -413,7 +418,7 @@
 
         function updateUI() {
             if(gameOver) return;
-            let turnName = (currentPlayer === 1) ? ((myPlayerIndex === 1) ? myName : opponentName) : ((myPlayerIndex === 2) ? myName : opponentName);
+            const turnName = currentPlayer === myPlayerIndex ? myName : opponentName;
             statusEl.innerText = `Rândul lui: ${turnName}`;
             statusEl.className = currentPlayer === 1 ? 'p1-text' : 'p2-text';
             if (currentPlayer === myPlayerIndex) {
