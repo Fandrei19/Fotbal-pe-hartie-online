@@ -368,6 +368,78 @@
         function gridToPixel(gx, gy) { return { x: (gx * cellSize) + offsetX, y: (gy * cellSize) + offsetY }; }
         function pixelToGrid(px, py) { return { x: Math.round((px - offsetX) / cellSize), y: Math.round((py - offsetY) / cellSize) }; }
 
+        function drawFootball(x, y, radius) {
+            const drawPentagon = (centerX, centerY, size, rotation) => {
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const angle = rotation + (i * Math.PI * 2 / 5);
+                    const px = centerX + Math.cos(angle) * size;
+                    const py = centerY + Math.sin(angle) * size;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+            };
+
+            ctx.beginPath();
+            ctx.ellipse(x, y + radius * 0.16, radius * 0.88, radius * 0.72, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(24, 39, 52, 0.18)';
+            ctx.fill();
+
+            const gradient = ctx.createRadialGradient(
+                x - radius * 0.35, y - radius * 0.4, radius * 0.05,
+                x, y, radius
+            );
+            gradient.addColorStop(0, '#ffffff');
+            gradient.addColorStop(0.65, '#f3f5f6');
+            gradient.addColorStop(1, '#c2cbd2');
+
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, radius * 0.96, 0, Math.PI * 2);
+            ctx.clip();
+
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const angle = -Math.PI / 2 + (i * Math.PI * 2 / 5);
+                ctx.moveTo(x + Math.cos(angle) * radius * 0.3, y + Math.sin(angle) * radius * 0.3);
+                ctx.lineTo(x + Math.cos(angle) * radius * 0.98, y + Math.sin(angle) * radius * 0.98);
+            }
+            ctx.strokeStyle = '#59656e';
+            ctx.lineWidth = Math.max(0.7, radius * 0.07);
+            ctx.stroke();
+
+            ctx.fillStyle = '#202a31';
+            drawPentagon(x, y, radius * 0.3, -Math.PI / 2);
+            for (let i = 0; i < 5; i++) {
+                const angle = -Math.PI / 2 + (i * Math.PI * 2 / 5) + Math.PI / 5;
+                drawPentagon(
+                    x + Math.cos(angle) * radius * 0.72,
+                    y + Math.sin(angle) * radius * 0.72,
+                    radius * 0.23,
+                    angle
+                );
+            }
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(34, 48, 58, 0.8)';
+            ctx.lineWidth = Math.max(0.8, radius * 0.09);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(x - radius * 0.32, y - radius * 0.42, radius * 0.12, radius * 0.06, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.fill();
+        }
+
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -411,9 +483,7 @@
             });
 
             const b = gridToPixel(currentPos.x, currentPos.y);
-            ctx.beginPath(); ctx.fillStyle = currentPlayer === 1 ? '#e74c3c' : '#3498db';
-            ctx.arc(b.x, b.y, 6 * (cellSize/40), 0, Math.PI*2); ctx.fill();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+            drawFootball(b.x, b.y, Math.max(7, 9.5 * scale));
         }
 
         function isValidMove(nx, ny) {
