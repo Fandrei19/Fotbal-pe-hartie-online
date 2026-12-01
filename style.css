@@ -36,7 +36,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 15px;
+            gap: 12px;
             width: 100%;
         }
 
@@ -63,8 +63,12 @@
         .score-p1 { color: #e74c3c; }
         .score-p2 { color: #3498db; }
 
+        .music-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
         #music-toggle {
-            position: relative;
             background: rgba(255, 255, 255, 0.7);
             border: 1px solid #ccc;
             padding: 0;
@@ -76,47 +80,117 @@
             align-items: center;
             justify-content: center;
             color: #2c3e50;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+        #music-toggle:hover {
+            transform: scale(1.06);
+        }
+        #music-toggle:focus-visible,
+        #music-volume:focus-visible {
+            outline: 3px solid #3498db;
+            outline-offset: 3px;
         }
         .volume-icon {
             position: relative;
             display: block;
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
         }
-        .volume-icon::before {
-            content: "";
+        .speaker-body {
             position: absolute;
-            left: 2px;
-            top: 7px;
-            width: 14px;
-            height: 10px;
+            left: 1px;
+            top: 9px;
+            width: 15px;
+            height: 11px;
             background: currentColor;
             clip-path: polygon(0 30%, 35% 30%, 100% 0, 100% 100%, 35% 70%, 0 70%);
         }
-        .volume-icon::after {
-            content: "";
+        .sound-wave {
             position: absolute;
-            left: 13px;
-            top: 5px;
-            width: 8px;
-            height: 14px;
             border-right: 2px solid currentColor;
             border-radius: 0 50% 50% 0;
         }
-        #music-toggle.muted .volume-icon::after {
+        .wave-small {
+            left: 12px;
+            top: 7px;
+            width: 6px;
+            height: 14px;
+        }
+        .wave-large {
+            left: 11px;
+            top: 3px;
+            width: 12px;
+            height: 22px;
+        }
+        .mute-mark {
+            display: none;
+            position: absolute;
             left: 15px;
-            top: 6px;
+            top: 8px;
             width: 10px;
             height: 12px;
-            border: 0;
-            border-radius: 0;
             background:
                 linear-gradient(45deg, transparent 44%, currentColor 45% 55%, transparent 56%),
                 linear-gradient(-45deg, transparent 44%, currentColor 45% 55%, transparent 56%);
         }
+        #music-toggle.muted .sound-wave {
+            display: none;
+        }
+        #music-toggle.muted .mute-mark {
+            display: block;
+        }
         #music-toggle.playing {
              background: #27ae60; color: white; border-color: #219d54;
              animation: pulse 2s infinite;
+        }
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #music-volume {
+            width: clamp(54px, 7vw, 82px);
+            height: 20px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            accent-color: #27ae60;
+            cursor: pointer;
+        }
+        #music-volume-value {
+            min-width: 3ch;
+            color: #59636e;
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (max-width: 400px) {
+            .top-row {
+                gap: 8px;
+            }
+            h1 {
+                font-size: 1.15rem;
+            }
+            .music-controls {
+                gap: 5px;
+            }
+            .volume-control {
+                gap: 3px;
+            }
+            #music-volume {
+                width: 54px;
+            }
         }
 
         /* --- CHAT SYSTEM --- */
