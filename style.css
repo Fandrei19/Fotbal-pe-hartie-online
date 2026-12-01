@@ -72,8 +72,8 @@
             background: transparent;
             border: 0;
             padding: 0;
-            width: 52px;
-            height: 42px;
+            width: 42px;
+            height: 36px;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -92,56 +92,56 @@
         .volume-icon {
             position: relative;
             display: block;
-            width: 52px;
-            height: 40px;
+            width: 42px;
+            height: 34px;
         }
         .speaker-box {
             position: absolute;
             left: 1px;
-            top: 14px;
-            width: 10px;
-            height: 13px;
+            top: 11px;
+            width: 8px;
+            height: 11px;
             background: currentColor;
             border-radius: 3px 0 0 3px;
         }
         .speaker-cone {
             position: absolute;
-            left: 9px;
-            top: 4px;
-            width: 20px;
-            height: 33px;
+            left: 8px;
+            top: 3px;
+            width: 16px;
+            height: 27px;
             background: currentColor;
             clip-path: polygon(0 31%, 100% 0, 100% 100%, 0 69%);
         }
         .sound-wave {
             position: absolute;
-            border-right: 3px solid currentColor;
+            border-right: 2.5px solid currentColor;
             border-radius: 0 50% 50% 0;
         }
         .wave-small {
-            left: 23px;
-            top: 12px;
-            width: 10px;
-            height: 16px;
+            left: 18px;
+            top: 10px;
+            width: 8px;
+            height: 13px;
         }
         .wave-medium {
-            left: 21px;
-            top: 7px;
-            width: 18px;
-            height: 26px;
+            left: 17px;
+            top: 6px;
+            width: 15px;
+            height: 21px;
         }
         .wave-large {
-            left: 19px;
+            left: 15px;
             top: 2px;
-            width: 28px;
-            height: 36px;
+            width: 24px;
+            height: 30px;
         }
         .mute-slash {
             display: none;
             position: absolute;
-            left: 4px;
-            top: 19px;
-            width: 44px;
+            left: -5px;
+            top: 15px;
+            width: 52px;
             height: 3px;
             border-radius: 3px;
             background: currentColor;
