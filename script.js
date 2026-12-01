@@ -58,6 +58,7 @@
             peer.on('open', (id) => {
                 document.getElementById('loading-host').style.display = 'none';
                 document.getElementById('share-link-box').style.display = 'block';
+                document.getElementById('game-code').innerText = id;
                 const link = `${window.location.href.split('?')[0]}?game=${id}`;
                 document.getElementById('final-link').innerText = link;
                 document.getElementById('manual-join').style.display = 'none';
@@ -66,7 +67,15 @@
             peer.on('error', (err) => showError(err.type));
         }
 
-        function joinGameManual() { myName = getMyName(); const id = document.getElementById('remote-id-input').value.trim(); if(id) joinGameAuto(id); }
+        function joinGameManual() {
+            myName = getMyName();
+            const id = document.getElementById('remote-id-input').value.trim();
+            if (!id) {
+                showError('empty-code');
+                return;
+            }
+            joinGameAuto(id);
+        }
 
         function joinGameAuto(hostId) {
             myName = getMyName();
@@ -108,6 +117,7 @@
 
         function showError(type) {
             const messages = {
+                'empty-code': 'Introdu codul jocului primit de la gazdă.',
                 'peer-unavailable': 'Jocul nu mai este disponibil. Cere gazdei să genereze un link nou și să păstreze pagina deschisă până te conectezi.',
                 'network': 'Conexiunea la serverul de joc a fost întreruptă. Verifică internetul și încearcă din nou.',
                 'server-error': 'Serverul de joc a întâmpinat o eroare. Încearcă din nou peste puțin timp.'

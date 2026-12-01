@@ -38,9 +38,12 @@
 
         <div class="conn-box" id="host-panel">
             <p style="margin:5px 0;"><strong>Pasul 2: Creează Joc</strong></p>
-            <button onclick="createGame()" id="btn-create">Generează Link</button>
+            <button onclick="createGame()" id="btn-create">Generează Cod și Link</button>
             <div id="loading-host" style="display:none; color:#e67e22;">Se generează...</div>
             <div id="share-link-box">
+                <strong>Cod joc pentru intrare manuală:</strong><br>
+                <span id="game-code" class="game-code">...</span>
+                <br>
                 <strong>Trimite acest link:</strong><br>
                 <span id="final-link" style="user-select: all; font-size: 0.8rem;">...</span>
                 <br>
@@ -51,6 +54,7 @@
         <div class="conn-box" id="manual-join">
             <p style="margin:5px 0;"><strong>Sau intră cu cod manual:</strong></p>
             <input type="text" id="remote-id-input" placeholder="Cod joc">
+            <small>Introdu codul afișat de gazdă după ce generează jocul.</small>
             <button onclick="joinGameManual()" id="btn-join" class="secondary" style="margin-top:10px;">Intră</button>
         </div>
 
