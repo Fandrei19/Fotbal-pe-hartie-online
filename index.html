@@ -105,7 +105,9 @@
 
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-    <button id="chat-btn" type="button" aria-label="Deschide chatul" aria-controls="chat-window" aria-expanded="false" onclick="toggleChat()">💬</button>
+    <button id="chat-btn" type="button" aria-label="Deschide chatul" aria-controls="chat-window" aria-expanded="false" onclick="toggleChat()">
+        <span class="chat-icon" aria-hidden="true"></span>
+    </button>
     <div id="chat-window">
         <div id="chat-header">
             <div class="chat-heading">
@@ -116,7 +118,7 @@
         </div>
         <div id="chat-messages"></div>
         <div id="chat-input-area">
-            <input type="text" id="chat-input" aria-label="Mesaj pentru adversar" placeholder="Scrie un mesaj...">
+            <textarea id="chat-input" rows="1" aria-label="Mesaj pentru adversar" placeholder="Scrie un mesaj..."></textarea>
             <button id="chat-send" type="button" onclick="sendChat()">Trimite</button>
         </div>
     </div>

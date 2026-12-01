@@ -1,4 +1,16 @@
         // --- CHAT SYSTEM ---
+        const chatInput = document.getElementById('chat-input');
+        const maxChatInputHeight = 120;
+
+        function resizeChatInput() {
+            chatInput.style.height = 'auto';
+            const contentHeight = chatInput.scrollHeight;
+            chatInput.style.height = `${Math.min(contentHeight, maxChatInputHeight)}px`;
+            chatInput.style.overflowY = contentHeight > maxChatInputHeight ? 'auto' : 'hidden';
+        }
+
+        chatInput.addEventListener('input', resizeChatInput);
+
         function toggleChat() {
             const win = document.getElementById('chat-window');
             const btn = document.getElementById('chat-btn');
@@ -15,16 +27,17 @@
         }
 
         function sendChat() {
-            const input = document.getElementById('chat-input');
-            const msg = input.value.trim();
+            const msg = chatInput.value.trim();
             if (!msg) return;
             addChatMessage(msg, true);
             if (conn && conn.open) conn.send({ type: 'chat', msg: msg });
-            input.value = "";
+            chatInput.value = "";
+            chatInput.scrollTop = 0;
+            resizeChatInput();
         }
 
-        document.getElementById('chat-input').addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && !event.isComposing) {
+        chatInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
                 event.preventDefault();
                 sendChat();
             }
