@@ -197,9 +197,13 @@
             conn.on('data', (data) => {
                 if (data.type === 'move') processMove(data.x, data.y, false);
                 if (data.type === 'name') {
-                    opponentName = data.name;
-                    if(myPlayerIndex === 1) { p1NameDisplay = myName; p2NameDisplay = opponentName; }
-                    else { p1NameDisplay = opponentName; p2NameDisplay = myName; }
+                    const player1Name = myPlayerIndex === 1 ? myName : data.name;
+                    const player2Name = myPlayerIndex === 2 ? myName : data.name;
+                    const duplicateName = player1Name.trim().toLowerCase() === player2Name.trim().toLowerCase();
+                    p1NameDisplay = player1Name;
+                    p2NameDisplay = duplicateName ? `${player2Name} (2)` : player2Name;
+                    myName = myPlayerIndex === 1 ? p1NameDisplay : p2NameDisplay;
+                    opponentName = myPlayerIndex === 1 ? p2NameDisplay : p1NameDisplay;
                     updateScoreUI();
                     updateUI();
                     draw();
