@@ -42,13 +42,17 @@
         }
 
         .top-row {
-            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
             width: 100%;
-            min-height: 36px;
+        }
+
+        .music-controls-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin-top: 6px;
         }
 
         h1 {
@@ -83,13 +87,9 @@
         }
 
         .music-controls {
-            position: absolute;
-            top: 50%;
-            right: 0;
             display: flex;
             align-items: center;
             gap: 8px;
-            transform: translateY(-50%);
         }
         #music-toggle {
             background: transparent;
@@ -214,9 +214,6 @@
         }
 
         @media (max-width: 400px) {
-            .top-row {
-                gap: 8px;
-            }
             h1 {
                 font-size: 1.15rem;
             }
@@ -739,16 +736,8 @@
                 width: calc(100% - 8px);
                 margin-top: 5px;
             }
-            .top-row {
-                flex-direction: column;
-                gap: 4px;
-            }
             h1 { font-size: clamp(1.15rem, 5vw, 1.4rem); }
-            .music-controls {
-                position: static;
-                gap: 5px;
-                transform: none;
-            }
+            .music-controls { gap: 5px; }
             #connection-screen {
                 grid-template-columns: minmax(0, 1fr);
                 width: calc(100% - 8px);
