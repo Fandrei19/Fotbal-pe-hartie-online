@@ -62,6 +62,14 @@
         }
         .score-p1 { color: #e74c3c; }
         .score-p2 { color: #3498db; }
+        .music-credit {
+            margin-top: 3px;
+            color: #7f8c8d;
+            font-size: 0.65rem;
+        }
+        .music-credit a {
+            color: inherit;
+        }
 
         .music-controls {
             display: flex;

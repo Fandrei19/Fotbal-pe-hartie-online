@@ -4,6 +4,7 @@
         const musicVolume = document.getElementById('music-volume');
         const musicVolumeValue = document.getElementById('music-volume-value');
         let isPlaying = false;
+        let isStartingMusic = false;
         bgMusic.volume = Number(musicVolume.value) / 100;
 
         function updateMusicButton(playing) {
@@ -14,6 +15,25 @@
             musicBtn.setAttribute('aria-label', label);
             musicBtn.setAttribute('aria-pressed', String(playing));
             musicBtn.title = label;
+        }
+
+        async function startMusic() {
+            if (isPlaying || isStartingMusic) return;
+            isStartingMusic = true;
+            try {
+                await bgMusic.play();
+                isPlaying = true;
+                updateMusicButton(true);
+            } catch (error) {
+                isPlaying = false;
+                updateMusicButton(false);
+                if (error.name !== 'NotAllowedError') {
+                    console.error('Nu s-a putut reda muzica.', error);
+                    alert('Nu s-a putut reda melodia. Verifică dacă fișierul audio este disponibil.');
+                }
+            } finally {
+                isStartingMusic = false;
+            }
         }
 
         musicVolume.addEventListener('input', () => {
@@ -32,16 +52,7 @@
                 return;
             }
 
-            try {
-                await bgMusic.play();
-                isPlaying = true;
-                updateMusicButton(true);
-            } catch (error) {
-                isPlaying = false;
-                updateMusicButton(false);
-                console.error('Nu s-a putut reda muzica.', error);
-                alert('Nu s-a putut reda melodia. Verifică dacă fișierul music.mp3 există lângă joc.');
-            }
+            await startMusic();
         });
 
         // --- GLOBAL VARS ---
@@ -92,6 +103,7 @@
         function createGame() {
             myPlayerIndex = 1;
             myName = getMyName();
+            startMusic();
             document.getElementById('error-msg').style.display = 'none';
             document.getElementById('btn-create').disabled = true;
             document.getElementById('loading-host').style.display = 'block';
@@ -143,6 +155,7 @@
         function joinGameAuto(hostId) {
             myPlayerIndex = 2;
             myName = getMyName();
+            startMusic();
             document.getElementById('error-msg').style.display = 'none';
             document.getElementById('loading').style.display = 'block';
             document.getElementById('btn-join').disabled = true;

@@ -19,3 +19,7 @@ Deschide [jocul](https://fandrei19.github.io/Fotbal-pe-hartie-online/).
 ## Tehnologii
 
 HTML, CSS, JavaScript și PeerJS.
+
+## Credit muzical
+
+Melodie de [ISAo pe OpenGameArt](https://opengameart.org/users/isao).
