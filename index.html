@@ -34,7 +34,6 @@
                 </label>
             </div>
         </div>
-        <p class="tagline">Challenge a friend to a quick, strategic match.</p>
         <div id="scoreboard" style="display:none;">
             <span id="score-p1-display" class="score-p1">Player 1: 0</span>
             <span> - </span>
@@ -53,39 +52,28 @@
     <audio id="turn-sound" preload="auto" src="sounds/turn.wav"></audio>
 
     <div id="connection-screen">
-        <div class="connection-intro">
-            <span class="eyebrow">ONLINE MULTIPLAYER</span>
-            <h2>Play with a friend</h2>
-            <p>Enter your name, then create a game or join with a code.</p>
-        </div>
-
         <div class="conn-box" id="name-box">
-            <label class="field-label" for="username">Your name</label>
+            <label for="username"><strong>Your name</strong></label>
             <input type="text" id="username" placeholder="Enter your name" value="Player" autocomplete="nickname">
         </div>
 
         <div class="conn-box" id="host-panel">
-            <div class="conn-title">
-                <span class="step-number">01</span>
-                <div><strong>Create a game</strong><small>Host a match and invite a friend.</small></div>
-            </div>
+            <p class="connection-label"><strong>Create a game</strong></p>
             <button onclick="createGame()" id="btn-create">Create game</button>
             <div id="loading-host" role="status">Preparing your game...</div>
             <div id="share-link-box">
-                <strong>Game code</strong>
+                <strong>Game code (4 digits):</strong>
                 <span id="game-code" class="game-code">...</span>
-                <span class="share-hint">Share the code or this link:</span>
+                <strong>Share this link:</strong>
                 <span id="final-link" class="share-link">...</span>
                 <small class="waiting-hint">Waiting for a player to join...</small>
             </div>
         </div>
 
         <div class="conn-box" id="manual-join">
-            <div class="conn-title">
-                <span class="step-number step-number-alt">OR</span>
-                <div><strong>Join a game</strong><small>Enter the 4-digit code from the host.</small></div>
-            </div>
+            <p class="connection-label"><strong>Or join with a code</strong></p>
             <input type="text" id="remote-id-input" placeholder="4-digit game code" aria-label="4-digit game code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}">
+            <small class="join-hint">Enter the 4-digit code from the host.</small>
             <button onclick="joinGameManual()" id="btn-join" class="secondary">Join game</button>
         </div>
 
