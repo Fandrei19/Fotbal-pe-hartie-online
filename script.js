@@ -1,0 +1,390 @@
+        // --- MUZICA ---
+        const musicBtn = document.getElementById('music-toggle');
+        const bgMusic = document.getElementById('bg-music');
+        let isPlaying = false;
+        musicBtn.addEventListener('click', () => {
+            if(isPlaying) { bgMusic.pause(); musicBtn.textContent = '🎵'; musicBtn.classList.remove('playing'); }
+            else { bgMusic.play().catch(e=>alert("Activează sunetul!")).then(()=>{ musicBtn.textContent = '🔊'; musicBtn.classList.add('playing'); }); }
+            isPlaying = !isPlaying;
+        });
+
+        // --- GLOBAL VARS ---
+        let peer = null;
+        let conn = null;
+        let myPlayerIndex = 0;
+
+        let myName = "Eu";
+        let opponentName = "Adversar";
+        let p1NameDisplay = "P1";
+        let p2NameDisplay = "P2";
+
+        // Scor
+        let scoreP1 = 0;
+        let scoreP2 = 0;
+
+        let myVoteRematch = false;
+        let opVoteRematch = false;
+
+        const peerConfig = {
+            debug: 1,
+            config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun4.l.google.com:19302' }] }
+        };
+
+        window.onload = function() {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameId = urlParams.get('game');
+            if (gameId) {
+                document.getElementById('host-panel').style.display = 'none';
+                document.getElementById('manual-join').style.display = 'none';
+                const btn = document.getElementById('btn-join');
+                btn.innerText = "Intră în Joc";
+                btn.onclick = function() { joinGameAuto(gameId); };
+                document.getElementById('manual-join').style.display = 'block';
+                document.getElementById('remote-id-input').style.display = 'none';
+            }
+        };
+
+        function getMyName() { const val = document.getElementById('username').value.trim(); return val || "Jucător"; }
+
+        function createGame() {
+            myName = getMyName();
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('btn-create').disabled = true;
+            document.getElementById('loading-host').style.display = 'block';
+            document.getElementById('username').disabled = true;
+            peer = new Peer(null, peerConfig);
+            peer.on('open', (id) => {
+                document.getElementById('loading-host').style.display = 'none';
+                document.getElementById('share-link-box').style.display = 'block';
+                const link = `${window.location.href.split('?')[0]}?game=${id}`;
+                document.getElementById('final-link').innerText = link;
+                document.getElementById('manual-join').style.display = 'none';
+            });
+            peer.on('connection', (c) => { conn = c; setupConnection(); myPlayerIndex = 1; });
+            peer.on('error', (err) => showError(err.type));
+        }
+
+        function joinGameManual() { myName = getMyName(); const id = document.getElementById('remote-id-input').value.trim(); if(id) joinGameAuto(id); }
+
+        function joinGameAuto(hostId) {
+            myName = getMyName();
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('btn-join').disabled = true;
+            document.getElementById('username').disabled = true;
+            peer = new Peer(null, peerConfig);
+            peer.on('open', () => { conn = peer.connect(hostId, { reliable: true }); setupConnection(); myPlayerIndex = 2; });
+            peer.on('error', (err) => showError(err.type));
+        }
+
+        function setupConnection() {
+            conn.on('open', () => {
+                conn.send({ type: 'name', name: myName });
+                startGameOnline();
+            });
+            conn.on('data', (data) => {
+                if (data.type === 'move') processMove(data.x, data.y, false);
+                if (data.type === 'name') {
+                    opponentName = data.name;
+                    if(myPlayerIndex === 1) { p1NameDisplay = myName; p2NameDisplay = opponentName; }
+                    else { p1NameDisplay = opponentName; p2NameDisplay = myName; }
+                    updateScoreUI();
+                    updateUI();
+                    draw();
+                }
+                if (data.type === 'rematch_req') {
+                    opVoteRematch = true;
+                    document.getElementById('rematch-status').innerText = `${opponentName} vrea revanșă!`;
+                    checkRematchStart();
+                }
+                if (data.type === 'chat') {
+                    receiveChat(data.msg);
+                }
+            });
+            conn.on('close', () => { alert("Adversarul s-a deconectat!"); location.href = location.pathname; });
+        }
+
+        function showError(type) {
+            const messages = {
+                'peer-unavailable': 'Jocul nu mai este disponibil. Cere gazdei să genereze un link nou și să păstreze pagina deschisă până te conectezi.',
+                'network': 'Conexiunea la serverul de joc a fost întreruptă. Verifică internetul și încearcă din nou.',
+                'server-error': 'Serverul de joc a întâmpinat o eroare. Încearcă din nou peste puțin timp.'
+            };
+            const errorEl = document.getElementById('error-msg');
+            errorEl.style.display = 'block';
+            errorEl.innerText = messages[type] || `Eroare de conexiune: ${type}`;
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('loading-host').style.display = 'none';
+            document.getElementById('btn-create').disabled = false;
+            document.getElementById('btn-join').disabled = false;
+            document.getElementById('username').disabled = false;
+        }
+
+        function startGameOnline() {
+            document.getElementById('connection-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'flex';
+            document.getElementById('scoreboard').style.display = 'flex';
+            document.getElementById('chat-btn').style.display = 'block';
+
+            if (myPlayerIndex === 1) { p1NameDisplay = myName; p2NameDisplay = "Așteptare..."; }
+            else { p2NameDisplay = myName; p1NameDisplay = "Așteptare..."; }
+
+            updateScoreUI();
+
+            const roleEl = document.getElementById('my-role');
+            if (myPlayerIndex === 1) { roleEl.innerText = "Tu ești ROȘU (Ataci JOS)"; roleEl.style.color = "#e74c3c"; }
+            else { roleEl.innerText = "Tu ești ALBASTRU (Ataci SUS)"; roleEl.style.color = "#3498db"; }
+
+            setTimeout(resizeCanvas, 100);
+            resetBoard();
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-p1-display').innerText = `${p1NameDisplay}: ${scoreP1}`;
+            document.getElementById('score-p2-display').innerText = `${p2NameDisplay}: ${scoreP2}`;
+        }
+
+        // --- CHAT SYSTEM ---
+        function toggleChat() {
+            const win = document.getElementById('chat-window');
+            const btn = document.getElementById('chat-btn');
+            if (win.style.display === 'flex') {
+                win.style.display = 'none';
+            } else {
+                win.style.display = 'flex';
+                btn.classList.remove('has-new');
+                const msgs = document.getElementById('chat-messages');
+                msgs.scrollTop = msgs.scrollHeight;
+            }
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            addChatMessage(msg, true);
+            if (conn && conn.open) conn.send({ type: 'chat', msg: msg });
+            input.value = "";
+        }
+
+        function receiveChat(msg) {
+            addChatMessage(msg, false);
+            const win = document.getElementById('chat-window');
+            if (win.style.display === 'none' || win.style.display === '') {
+                document.getElementById('chat-btn').classList.add('has-new');
+            }
+        }
+
+        function addChatMessage(text, isMe) {
+            const div = document.createElement('div');
+            div.className = isMe ? 'msg msg-me' : 'msg msg-op';
+            div.innerText = text;
+            const container = document.getElementById('chat-messages');
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // --- GAME LOGIC ---
+        function requestRematch() {
+            myVoteRematch = true;
+            document.getElementById('btn-rematch').disabled = true;
+            document.getElementById('rematch-status').innerText = "Ai cerut revanșă. Așteaptă...";
+            if (conn && conn.open) conn.send({ type: 'rematch_req' });
+            checkRematchStart();
+        }
+
+        function checkRematchStart() {
+            if (myVoteRematch && opVoteRematch) resetBoard();
+        }
+
+        function sendMove(gx, gy) { if (conn && conn.open) conn.send({ type: 'move', x: gx, y: gy }); }
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const statusEl = document.getElementById('status');
+        const msgEl = document.getElementById('message');
+
+        let cellSize = 40; let offsetX = 20; let offsetY = 40;
+        const gridW = 8; const gridH = 10;
+        const ORIGINAL_LOGICAL_WIDTH = 360; const ORIGINAL_LOGICAL_HEIGHT = 560;
+        const TARGET_ASPECT_RATIO = ORIGINAL_LOGICAL_WIDTH / ORIGINAL_LOGICAL_HEIGHT;
+
+        let currentPlayer = 1;
+        let currentPos = { x: 4, y: 6 };
+        let visitedEdges = new Set();
+        let visitedNodes = new Set();
+        let gameOver = false;
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-wrapper');
+            if (!container) return;
+            const availW = container.clientWidth; const availH = container.clientHeight;
+            if (availW === 0 || availH === 0) return;
+            const ratio = availW / availH;
+            let finalW, finalH;
+            if (ratio > TARGET_ASPECT_RATIO) { finalH = availH; finalW = finalH * TARGET_ASPECT_RATIO; }
+            else { finalW = availW; finalH = finalW / TARGET_ASPECT_RATIO; }
+            canvas.width = finalW; canvas.height = finalH;
+            const scaleFactor = finalW / ORIGINAL_LOGICAL_WIDTH;
+            cellSize = 40 * scaleFactor; offsetX = 20 * scaleFactor; offsetY = 40 * scaleFactor;
+            draw();
+        }
+
+        function addSolidEdge(x1, y1, x2, y2) { visitedEdges.add(`${x1},${y1}-${x2},${y2}`); visitedEdges.add(`${x2},${y2}-${x1},${y1}`); }
+
+        function initBoundaries() {
+            for (let x = 0; x <= gridW; x++) {
+                if (x !== 4) visitedNodes.add(`${x},1`); if (x !== 4) visitedNodes.add(`${x},11`);
+                for (let y = 1; y <= 11; y++) { if (x === 0 || x === gridW) visitedNodes.add(`${x},${y}`); }
+            }
+            for (let y = 1; y < 11; y++) { addSolidEdge(0, y, 0, y+1); addSolidEdge(gridW, y, gridW, y+1); }
+            for (let x = 0; x < 3; x++) addSolidEdge(x, 1, x+1, 1);
+            for (let x = 5; x < 8; x++) addSolidEdge(x, 1, x+1, 1);
+            for (let x = 0; x < 3; x++) addSolidEdge(x, 11, x+1, 11);
+            for (let x = 5; x < 8; x++) addSolidEdge(x, 11, x+1, 11);
+        }
+
+        function resetBoard() {
+            currentPlayer = 1; currentPos = { x: 4, y: 6 };
+            visitedEdges.clear(); visitedNodes.clear();
+            initBoundaries(); visitedNodes.add(`${currentPos.x},${currentPos.y}`);
+            gameOver = false; myVoteRematch = false; opVoteRematch = false;
+            document.getElementById('rematch-area').style.display = 'none';
+            document.getElementById('btn-rematch').disabled = false;
+            document.getElementById('rematch-status').innerText = "Meci terminat!";
+            msgEl.innerText = "";
+            updateUI(); resizeCanvas();
+        }
+
+        function getMousePos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function gridToPixel(gx, gy) { return { x: (gx * cellSize) + offsetX, y: (gy * cellSize) + offsetY }; }
+        function pixelToGrid(px, py) { return { x: Math.round((px - offsetX) / cellSize), y: Math.round((py - offsetY) / cellSize) }; }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Numele la porți
+            ctx.font = `bold ${14 * (cellSize/40)}px Arial`;
+            ctx.textAlign = "center";
+
+            ctx.fillStyle = "#e74c3c";
+            const topGatePos = gridToPixel(4, 0);
+            ctx.fillText(p1NameDisplay, topGatePos.x, topGatePos.y - (5 * (cellSize/40)));
+
+            ctx.fillStyle = "#3498db";
+            const botGatePos = gridToPixel(4, 12);
+            ctx.fillText(p2NameDisplay, botGatePos.x, botGatePos.y + (15 * (cellSize/40)));
+
+            // Grila
+            ctx.beginPath(); ctx.strokeStyle = '#e0e0e0'; ctx.lineWidth = 1;
+            for (let i = 0; i <= 8; i++) { const s = gridToPixel(i, 0); const e = gridToPixel(i, 12); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); }
+            for (let i = 0; i <= 12; i++) { const s = gridToPixel(0, i); const e = gridToPixel(8, i); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); }
+            ctx.stroke();
+
+            // Contur
+            ctx.beginPath(); ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
+            const tl = gridToPixel(0, 1); const bl = gridToPixel(0, 11);
+            const tr = gridToPixel(8, 1); const br = gridToPixel(8, 11);
+            const gL = gridToPixel(3,0).x; const gR = gridToPixel(5,0).x;
+            ctx.moveTo(tl.x, tl.y); ctx.lineTo(bl.x, bl.y); ctx.moveTo(tr.x, tr.y); ctx.lineTo(br.x, br.y);
+            ctx.moveTo(tl.x, tl.y); ctx.lineTo(gL, tl.y); ctx.moveTo(gR, tr.y); ctx.lineTo(tr.x, tr.y);
+            ctx.moveTo(bl.x, bl.y); ctx.lineTo(gL, bl.y); ctx.moveTo(gR, br.y); ctx.lineTo(br.x, br.y);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(231, 76, 60, 0.15)'; ctx.fillRect(gL, gridToPixel(0,0).y, 2*cellSize, cellSize); ctx.strokeRect(gL, gridToPixel(0,0).y, 2*cellSize, cellSize);
+            ctx.fillStyle = 'rgba(52, 152, 219, 0.15)'; ctx.fillRect(gL, gridToPixel(0,11).y, 2*cellSize, cellSize); ctx.strokeRect(gL, gridToPixel(0,11).y, 2*cellSize, cellSize);
+
+            visitedEdges.forEach(k => {
+                const p = k.split('-'); const p1 = p[0].split(','); const p2 = p[1].split(',');
+                const s = gridToPixel(p1[0], p1[1]); const e = gridToPixel(p2[0], p2[1]);
+                ctx.beginPath(); ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2; ctx.lineCap='round';
+                ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); ctx.stroke();
+            });
+
+            const b = gridToPixel(currentPos.x, currentPos.y);
+            ctx.beginPath(); ctx.fillStyle = currentPlayer === 1 ? '#e74c3c' : '#3498db';
+            ctx.arc(b.x, b.y, 6 * (cellSize/40), 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        }
+
+        function isValidMove(nx, ny) {
+            const dx = Math.abs(nx - currentPos.x); const dy = Math.abs(ny - currentPos.y);
+            if (dx > 1 || dy > 1 || (dx === 0 && dy === 0)) return false;
+            if (ny < 0 || ny > 12 || nx < 0 || nx > 8) return false;
+            if ((ny === 0 || ny === 12) && (nx < 3 || nx > 5)) return false;
+            if (ny === 1 && (nx < 0 || nx > 8)) return false; if (ny === 11 && (nx < 0 || nx > 8)) return false;
+            const e1 = `${currentPos.x},${currentPos.y}-${nx},${ny}`; const e2 = `${nx},${ny}-${currentPos.x},${currentPos.y}`;
+            if (visitedEdges.has(e1) || visitedEdges.has(e2)) return false;
+            if (nx === 0 && currentPos.x === 0) return false; if (nx === 8 && currentPos.x === 8) return false;
+            return true;
+        }
+
+        function checkBlocked() {
+            for (let dx = -1; dx <= 1; dx++) { for (let dy = -1; dy <= 1; dy++) { if (dx===0 && dy===0) continue; if (isValidMove(currentPos.x+dx, currentPos.y+dy)) return false; } }
+            return true;
+        }
+
+        function processMove(gx, gy, isMyInput) {
+            if (isValidMove(gx, gy)) {
+                if (isMyInput) sendMove(gx, gy);
+                const edge = `${currentPos.x},${currentPos.y}-${gx},${gy}`; visitedEdges.add(edge);
+                const targetKey = `${gx},${gy}`; const isBounce = visitedNodes.has(targetKey);
+                currentPos = {x: gx, y: gy}; visitedNodes.add(targetKey);
+                draw();
+
+                if (currentPos.y === 0) { endGame(2, "Albastru"); return; }
+                if (currentPos.y === 12) { endGame(1, "Roșu"); return; }
+                if (checkBlocked()) {
+                    const winId = currentPlayer === 1 ? 2 : 1;
+                    endGame(winId, winId === 1 ? "Roșu" : "Albastru", true);
+                    return;
+                }
+
+                if (isBounce) { msgEl.innerText = "Ricoșeu! Încă o mutare!"; msgEl.style.color = "#d35400"; }
+                else { currentPlayer = currentPlayer === 1 ? 2 : 1; msgEl.innerText = ""; updateUI(); }
+            }
+        }
+
+        function handleInput(e) {
+            if (gameOver) return; if (currentPlayer !== myPlayerIndex) return;
+            if (e.type === 'touchstart') { e.preventDefault(); }
+            const pos = getMousePos(e); const gridPos = pixelToGrid(pos.x, pos.y);
+            processMove(gridPos.x, gridPos.y, true);
+        }
+
+        function endGame(winnerId, colorName, isBlock = false) {
+            gameOver = true;
+            if (winnerId === 1) scoreP1++; else scoreP2++;
+            updateScoreUI();
+
+            const winName = winnerId === 1 ? p1NameDisplay : p2NameDisplay;
+            statusEl.innerText = isBlock ? `BLOCAJ! ${winName} Câștigă!` : `GOL! ${winName} Câștigă!`;
+            statusEl.className = "win-text";
+            msgEl.innerText = "Meci terminat.";
+            document.getElementById('rematch-area').style.display = 'block';
+        }
+
+        function updateUI() {
+            if(gameOver) return;
+            let turnName = (currentPlayer === 1) ? ((myPlayerIndex === 1) ? myName : opponentName) : ((myPlayerIndex === 2) ? myName : opponentName);
+            statusEl.innerText = `Rândul lui: ${turnName}`;
+            statusEl.className = currentPlayer === 1 ? 'p1-text' : 'p2-text';
+            if (currentPlayer === myPlayerIndex) {
+                msgEl.innerText = "E rândul tău!"; msgEl.style.color = "#27ae60";
+                // CURSOR NEGRU AICI
+                canvas.style.cursor = "url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M12 2v20M2 12h20\" stroke=\"%23000000\" stroke-width=\"3\"/></svg>') 12 12, crosshair";
+            } else {
+                msgEl.innerText = "Așteaptă adversarul..."; msgEl.style.color = "#7f8c8d"; canvas.style.cursor = "not-allowed";
+            }
+        }
+
+        canvas.addEventListener('mousedown', handleInput);
+        canvas.addEventListener('touchstart', handleInput, {passive: false});
