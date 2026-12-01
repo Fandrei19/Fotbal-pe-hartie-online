@@ -4,16 +4,16 @@
             document.getElementById('connection-screen').style.display = 'none';
             document.getElementById('game-container').style.display = 'flex';
             document.getElementById('scoreboard').style.display = 'flex';
-            document.getElementById('chat-btn').style.display = 'block';
+            document.getElementById('chat-btn').style.display = 'flex';
 
-            if (myPlayerIndex === 1) { p1NameDisplay = myName; p2NameDisplay = "Așteptare..."; }
-            else { p2NameDisplay = myName; p1NameDisplay = "Așteptare..."; }
+            if (myPlayerIndex === 1) { p1NameDisplay = myName; p2NameDisplay = opponentName; }
+            else { p2NameDisplay = myName; p1NameDisplay = opponentName; }
 
             updateScoreUI();
 
             const roleEl = document.getElementById('my-role');
-            if (myPlayerIndex === 1) { roleEl.innerText = "Tu ești ROȘU (Ataci JOS)"; roleEl.style.color = "#e74c3c"; }
-            else { roleEl.innerText = "Tu ești ALBASTRU (Ataci SUS)"; roleEl.style.color = "#3498db"; }
+            if (myPlayerIndex === 1) { roleEl.innerText = "You are RED (attacking down)"; roleEl.style.color = "#e74c3c"; }
+            else { roleEl.innerText = "You are BLUE (attacking up)"; roleEl.style.color = "#3498db"; }
 
             setTimeout(resizeCanvas, 100);
             resetBoard();
@@ -28,7 +28,7 @@
         function requestRematch() {
             myVoteRematch = true;
             document.getElementById('btn-rematch').disabled = true;
-            document.getElementById('rematch-status').innerText = "Ai cerut revanșă. Așteaptă...";
+            document.getElementById('rematch-status').innerText = "Rematch requested. Waiting for your opponent...";
             if (conn && conn.open) conn.send({ type: 'rematch_req' });
             checkRematchStart();
         }
@@ -46,10 +46,10 @@
             gameOver = false; myVoteRematch = false; opVoteRematch = false;
             document.getElementById('rematch-area').style.display = 'none';
             document.getElementById('btn-rematch').disabled = false;
-            document.getElementById('rematch-status').innerText = "Meci terminat!";
+            document.getElementById('rematch-status').innerText = "Match over!";
             msgEl.innerText = "";
             updateUI(); resizeCanvas();
-            playSoundEffect(startWhistle, 'fluierul de start');
+            playSoundEffect(startWhistle, 'start whistle');
         }
 
         function isValidMove(nx, ny) {
@@ -77,15 +77,15 @@
                 currentPos = {x: gx, y: gy}; visitedNodes.add(targetKey);
                 draw();
 
-                if (currentPos.y === 0) { endGame(2, "Albastru"); return; }
-                if (currentPos.y === 12) { endGame(1, "Roșu"); return; }
+                if (currentPos.y === 0) { endGame(2, "Blue"); return; }
+                if (currentPos.y === 12) { endGame(1, "Red"); return; }
                 if (checkBlocked()) {
                     const winId = currentPlayer === 1 ? 2 : 1;
-                    endGame(winId, winId === 1 ? "Roșu" : "Albastru", true);
+                    endGame(winId, winId === 1 ? "Red" : "Blue", true);
                     return;
                 }
 
-                if (isBounce) { msgEl.innerText = "Ricoșeu! Încă o mutare!"; msgEl.style.color = "#d35400"; }
+                if (isBounce) { msgEl.innerText = "Rebound! Take another turn."; msgEl.style.color = "#d35400"; }
                 else { currentPlayer = currentPlayer === 1 ? 2 : 1; msgEl.innerText = ""; updateUI(); }
             }
         }
@@ -103,28 +103,28 @@
             if (winnerId === 1) scoreP1++; else scoreP2++;
             updateScoreUI();
             if (!isBlock) {
-                playSoundEffect(goalCheer, 'aplauzele de la gol');
+                playSoundEffect(goalCheer, 'goal cheer');
                 startGoalConfetti();
             }
 
             const winName = winnerId === 1 ? p1NameDisplay : p2NameDisplay;
-            statusEl.innerText = isBlock ? `BLOCAJ! ${winName} Câștigă!` : `GOL! ${winName} Câștigă!`;
+            statusEl.innerText = isBlock ? `BLOCKED! ${winName} wins!` : `GOAL! ${winName} wins!`;
             statusEl.className = "win-text";
-            msgEl.innerText = "Meci terminat.";
+            msgEl.innerText = "Match over.";
             document.getElementById('rematch-area').style.display = 'block';
         }
 
         function updateUI() {
             if(gameOver) return;
             const turnName = currentPlayer === myPlayerIndex ? myName : opponentName;
-            statusEl.innerText = `Rândul lui: ${turnName}`;
+            statusEl.innerText = `${turnName}'s turn`;
             statusEl.className = currentPlayer === 1 ? 'p1-text' : 'p2-text';
             if (currentPlayer === myPlayerIndex) {
-                msgEl.innerText = "E rândul tău!"; msgEl.style.color = "#27ae60";
-                // CURSOR NEGRU AICI
+                msgEl.innerText = "Your turn!"; msgEl.style.color = "#27ae60";
+                // Custom black cursor
                 canvas.style.cursor = "url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M12 2v20M2 12h20\" stroke=\"%23000000\" stroke-width=\"3\"/></svg>') 12 12, crosshair";
             } else {
-                msgEl.innerText = "Așteaptă adversarul..."; msgEl.style.color = "#7f8c8d"; canvas.style.cursor = "not-allowed";
+                msgEl.innerText = `Waiting for ${opponentName}...`; msgEl.style.color = "#7f8c8d"; canvas.style.cursor = "not-allowed";
             }
         }
 

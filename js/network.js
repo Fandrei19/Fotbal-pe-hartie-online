@@ -3,12 +3,12 @@
         let conn = null;
         let myPlayerIndex = 0;
 
-        let myName = "Eu";
-        let opponentName = "Adversar";
-        let p1NameDisplay = "P1";
-        let p2NameDisplay = "P2";
+        let myName = "You";
+        let opponentName = "Opponent";
+        let p1NameDisplay = "Player 1";
+        let p2NameDisplay = "Player 2";
 
-        // Scor
+        // Scores
         let scoreP1 = 0;
         let scoreP2 = 0;
 
@@ -38,14 +38,14 @@
                 document.getElementById('host-panel').style.display = 'none';
                 document.getElementById('manual-join').style.display = 'none';
                 const btn = document.getElementById('btn-join');
-                btn.innerText = "Intră în Joc";
+                btn.innerText = "Join game";
                 btn.onclick = function() { joinGameAuto(gameId); };
                 document.getElementById('manual-join').style.display = 'block';
                 document.getElementById('remote-id-input').style.display = 'none';
             }
         };
 
-        function getMyName() { const val = document.getElementById('username').value.trim(); return val || "Jucător"; }
+        function getMyName() { const val = document.getElementById('username').value.trim(); return val || "Player"; }
 
         function createGame() {
             myPlayerIndex = 1;
@@ -137,28 +137,28 @@
                 }
                 if (data.type === 'rematch_req') {
                     opVoteRematch = true;
-                    document.getElementById('rematch-status').innerText = `${opponentName} vrea revanșă!`;
+                    document.getElementById('rematch-status').innerText = `${opponentName} wants a rematch!`;
                     checkRematchStart();
                 }
                 if (data.type === 'chat') {
                     receiveChat(data.msg);
                 }
             });
-            conn.on('close', () => { alert("Adversarul s-a deconectat!"); location.href = location.pathname; });
+            conn.on('close', () => { alert("Your opponent disconnected."); location.href = location.pathname; });
         }
 
         function showError(type) {
             const messages = {
-                'empty-code': 'Introdu codul jocului primit de la gazdă.',
-                'invalid-game-code': 'Codul jocului trebuie să conțină exact 4 cifre.',
-                'game-code-unavailable': 'Nu am găsit un cod liber. Apasă din nou pentru a genera altul.',
-                'peer-unavailable': 'Jocul nu mai este disponibil. Cere gazdei să genereze un link nou și să păstreze pagina deschisă până te conectezi.',
-                'network': 'Conexiunea la serverul de joc a fost întreruptă. Verifică internetul și încearcă din nou.',
-                'server-error': 'Serverul de joc a întâmpinat o eroare. Încearcă din nou peste puțin timp.'
+                'empty-code': 'Enter the game code provided by the host.',
+                'invalid-game-code': 'The game code must be exactly 4 digits.',
+                'game-code-unavailable': 'Could not find an available code. Try creating the game again.',
+                'peer-unavailable': 'This game is no longer available. Ask the host to create a new game and share the new link.',
+                'network': 'Connection to the game server was interrupted. Check your internet connection and try again.',
+                'server-error': 'The game server encountered an error. Please try again in a moment.'
             };
             const errorEl = document.getElementById('error-msg');
             errorEl.style.display = 'block';
-            errorEl.innerText = messages[type] || `Eroare de conexiune: ${type}`;
+            errorEl.innerText = messages[type] || `Connection error: ${type}`;
             document.getElementById('loading').style.display = 'none';
             document.getElementById('loading-host').style.display = 'none';
             document.getElementById('btn-create').disabled = false;

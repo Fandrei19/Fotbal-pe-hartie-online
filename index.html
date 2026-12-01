@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Fotbal pe Hârtie</title>
+    <title>Paper Football</title>
     
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
@@ -15,9 +15,9 @@
 
     <div class="header-container">
         <div class="top-row">
-            <h1>Fotbal pe Hârtie</h1>
+            <h1>Paper Football</h1>
             <div class="music-controls">
-                <button id="music-toggle" class="muted" type="button" title="Pornește muzica" aria-label="Pornește muzica" aria-pressed="false">
+                <button id="music-toggle" class="muted" type="button" title="Play music" aria-label="Play music" aria-pressed="false">
                     <span class="volume-icon" aria-hidden="true">
                         <span class="speaker-box"></span>
                         <span class="speaker-cone"></span>
@@ -28,16 +28,17 @@
                     </span>
                 </button>
                 <label class="volume-control" for="music-volume">
-                    <span class="visually-hidden">Volumul muzicii</span>
+                    <span class="visually-hidden">Music volume</span>
                     <input id="music-volume" type="range" min="0" max="100" step="1" value="50" aria-valuetext="50%">
                     <output id="music-volume-value" for="music-volume">50%</output>
                 </label>
             </div>
         </div>
+        <p class="tagline">Challenge a friend to a quick, strategic match.</p>
         <div id="scoreboard" style="display:none;">
-            <span id="score-p1-display" class="score-p1">P1: 0</span>
+            <span id="score-p1-display" class="score-p1">Player 1: 0</span>
             <span> - </span>
-            <span id="score-p2-display" class="score-p2">P2: 0</span>
+            <span id="score-p2-display" class="score-p2">Player 2: 0</span>
         </div>
         <small class="music-credit">Music: <a href="https://opengameart.org/users/isao" target="_blank" rel="noopener noreferrer">ISAo (OpenGameArt)</a></small>
     </div>
@@ -49,44 +50,51 @@
     <audio id="goal-cheer" preload="auto" src="sounds/cheer.wav"></audio>
 
     <div id="connection-screen">
+        <div class="connection-intro">
+            <span class="eyebrow">ONLINE MULTIPLAYER</span>
+            <h2>Play with a friend</h2>
+            <p>Enter your name, then create a game or join with a code.</p>
+        </div>
+
         <div class="conn-box" id="name-box">
-            <label for="username"><strong>Pasul 1: Cum te cheamă?</strong></label><br>
-            <input type="text" id="username" placeholder="Scrie numele tău aici..." value="Jucător">
+            <label class="field-label" for="username">Your name</label>
+            <input type="text" id="username" placeholder="Enter your name" value="Player" autocomplete="nickname">
         </div>
 
         <div class="conn-box" id="host-panel">
-            <p style="margin:5px 0;"><strong>Pasul 2: Creează Joc</strong></p>
-            <button onclick="createGame()" id="btn-create">Generează Cod și Link</button>
-            <div id="loading-host" style="display:none; color:#e67e22;">Se generează...</div>
+            <div class="conn-title">
+                <span class="step-number">01</span>
+                <div><strong>Create a game</strong><small>Host a match and invite a friend.</small></div>
+            </div>
+            <button onclick="createGame()" id="btn-create">Create game</button>
+            <div id="loading-host" role="status">Preparing your game...</div>
             <div id="share-link-box">
-                <strong>Cod joc (4 cifre, pentru intrare manuală):</strong><br>
+                <strong>Game code</strong>
                 <span id="game-code" class="game-code">...</span>
-                <br>
-                <strong>Trimite acest link:</strong><br>
-                <span id="final-link" style="user-select: all; font-size: 0.8rem;">...</span>
-                <br>
-                <small>Așteptare adversar...</small>
+                <span class="share-hint">Share the code or this link:</span>
+                <span id="final-link" class="share-link">...</span>
+                <small class="waiting-hint">Waiting for a player to join...</small>
             </div>
         </div>
 
         <div class="conn-box" id="manual-join">
-            <p style="margin:5px 0;"><strong>Sau intră cu cod manual:</strong></p>
-            <input type="text" id="remote-id-input" placeholder="Cod joc (4 cifre)" inputmode="numeric" maxlength="4" pattern="[0-9]{4}">
-            <small>Introdu codul afișat de gazdă după ce generează jocul.</small>
-            <button onclick="joinGameManual()" id="btn-join" class="secondary" style="margin-top:10px;">Intră</button>
+            <div class="conn-title">
+                <span class="step-number step-number-alt">OR</span>
+                <div><strong>Join a game</strong><small>Enter the 4-digit code from the host.</small></div>
+            </div>
+            <input type="text" id="remote-id-input" placeholder="4-digit game code" aria-label="4-digit game code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}">
+            <button onclick="joinGameManual()" id="btn-join" class="secondary">Join game</button>
         </div>
 
-        <div id="loading">Se conectează...</div>
-        <div id="error-msg" style="color:red; display:none; margin-top:10px;"></div>
+        <div id="loading" role="status">Connecting...</div>
+        <div id="error-msg" role="alert"></div>
     </div>
 
     <div id="game-container">
         <div id="game-info">
-            <div style="margin-bottom:2px; font-size:0.85rem; color:#666;">
-                <span id="my-role" style="font-weight:bold;"></span>
-            </div>
-            <span id="status" class="p1-text">Start...</span>
-            <span id="message" style="font-size: 0.85rem; color:#555;"></span>
+            <span id="my-role"></span>
+            <span id="status" class="p1-text">Waiting for match...</span>
+            <span id="message"></span>
         </div>
 
         <div id="canvas-wrapper">
@@ -94,32 +102,32 @@
         </div>
 
         <div id="rematch-area">
-            <p id="rematch-status" style="margin:0 0 5px 0; font-weight:bold; color:#d35400; font-size: 0.9rem;">Meci terminat!</p>
-            <button onclick="requestRematch()" id="btn-rematch" class="rematch-btn">Cere Revanșă</button>
+            <p id="rematch-status">Match over!</p>
+            <button onclick="requestRematch()" id="btn-rematch" class="rematch-btn">Request rematch</button>
         </div>
 
         <div id="bottom-controls">
-            <button onclick="location.href=location.pathname" style="background-color:#e74c3c; margin-top: 5px; padding: 8px;">Ieșire Totală</button>
+            <button onclick="location.href=location.pathname" class="danger-button">Leave game</button>
         </div>
     </div>
 
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-    <button id="chat-btn" type="button" aria-label="Deschide chatul" aria-controls="chat-window" aria-expanded="false" onclick="toggleChat()">
+    <button id="chat-btn" type="button" aria-label="Open chat" aria-controls="chat-window" aria-expanded="false" onclick="toggleChat()">
         <span class="chat-icon" aria-hidden="true"></span>
     </button>
     <div id="chat-window">
         <div id="chat-header">
             <div class="chat-heading">
                 <strong>Chat</strong>
-                <small>Conversație cu adversarul</small>
+                <small>Chat with your opponent</small>
             </div>
-            <button id="chat-close" type="button" aria-label="Închide chatul" onclick="toggleChat()">×</button>
+            <button id="chat-close" type="button" aria-label="Close chat" onclick="toggleChat()">×</button>
         </div>
         <div id="chat-messages"></div>
         <div id="chat-input-area">
-            <textarea id="chat-input" rows="1" aria-label="Mesaj pentru adversar" placeholder="Scrie un mesaj..."></textarea>
-            <button id="chat-send" type="button" onclick="sendChat()">Trimite</button>
+            <textarea id="chat-input" rows="1" aria-label="Message to your opponent" placeholder="Write a message..."></textarea>
+            <button id="chat-send" type="button" onclick="sendChat()">Send</button>
         </div>
     </div>
 

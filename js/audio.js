@@ -1,4 +1,4 @@
-        // --- MUZICA ---
+        // --- MUSIC ---
         const musicBtn = document.getElementById('music-toggle');
         const bgMusic = document.getElementById('bg-music');
         const startWhistle = document.getElementById('start-whistle');
@@ -49,16 +49,16 @@
             if (playback) {
                 playback.catch(error => {
                     if (error.name === 'NotAllowedError') {
-                        console.warn(`Redarea sunetului "${description}" a fost blocată de browser.`, error);
+                        console.warn(`The browser blocked the "${description}" sound.`, error);
                         return;
                     }
-                    console.error(`Nu s-a putut reda sunetul "${description}".`, error);
+                    console.error(`Could not play the "${description}" sound.`, error);
                 });
             }
         }
 
         function updateMusicButton(playing) {
-            const label = playing ? 'Oprește muzica' : 'Pornește muzica';
+            const label = playing ? 'Pause music' : 'Play music';
             const isAudible = playing && Number(musicVolume.value) > 0;
             musicBtn.classList.toggle('playing', isAudible);
             musicBtn.classList.toggle('muted', !isAudible);
@@ -83,8 +83,8 @@
                 isPlaying = false;
                 updateMusicButton(false);
                 if (error.name !== 'NotAllowedError') {
-                    console.error('Nu s-a putut reda muzica.', error);
-                    alert('Nu s-a putut reda melodia. Verifică dacă fișierul audio este disponibil.');
+                    console.error('Could not play the music.', error);
+                    alert('Could not play the music. Check that the audio file is available.');
                 }
             } finally {
                 isStartingMusic = false;

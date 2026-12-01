@@ -201,7 +201,7 @@
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Numele la porți
+            // Goal names
             ctx.font = `bold ${14 * (cellSize/40)}px Arial`;
             ctx.textAlign = "center";
 
@@ -213,14 +213,14 @@
             const botGatePos = gridToPixel(4, 12);
             ctx.fillText(p2NameDisplay, botGatePos.x, botGatePos.y + (15 * (cellSize/40)));
 
-            // Grila
+            // Grid
             const scale = cellSize / 40;
             ctx.beginPath(); ctx.strokeStyle = '#c4ced8'; ctx.lineWidth = Math.max(1.25, 1.5 * scale);
             for (let i = 0; i <= 8; i++) { const s = gridToPixel(i, 0); const e = gridToPixel(i, 12); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); }
             for (let i = 0; i <= 12; i++) { const s = gridToPixel(0, i); const e = gridToPixel(8, i); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); }
             ctx.stroke();
 
-            // Contur
+            // Outline
             ctx.beginPath(); ctx.strokeStyle = '#293848'; ctx.lineWidth = Math.max(2.5, 3.5 * scale);
             const tl = gridToPixel(0, 1); const bl = gridToPixel(0, 11);
             const tr = gridToPixel(8, 1); const br = gridToPixel(8, 11);
