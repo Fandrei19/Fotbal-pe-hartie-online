@@ -321,6 +321,7 @@
         const TARGET_ASPECT_RATIO = ORIGINAL_LOGICAL_WIDTH / ORIGINAL_LOGICAL_HEIGHT;
 
         let currentPlayer = 1;
+        let nextRoundStarter = 1;
         let currentPos = { x: 4, y: 6 };
         let visitedEdges = new Set();
         let visitedNodes = new Set();
@@ -425,7 +426,7 @@
         }
 
         function resetBoard() {
-            currentPlayer = 1; currentPos = { x: 4, y: 6 };
+            currentPlayer = nextRoundStarter; currentPos = { x: 4, y: 6 };
             visitedEdges.clear(); visitedNodes.clear();
             initBoundaries(); visitedNodes.add(`${currentPos.x},${currentPos.y}`);
             gameOver = false; myVoteRematch = false; opVoteRematch = false;
@@ -611,6 +612,7 @@
 
         function endGame(winnerId, colorName, isBlock = false) {
             gameOver = true;
+            nextRoundStarter = winnerId === 1 ? 2 : 1;
             if (winnerId === 1) scoreP1++; else scoreP2++;
             updateScoreUI();
             if (!isBlock) startGoalConfetti();
