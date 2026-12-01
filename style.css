@@ -69,21 +69,20 @@
             gap: 8px;
         }
         #music-toggle {
-            background: rgba(255, 255, 255, 0.7);
-            border: 1px solid #ccc;
+            background: transparent;
+            border: 0;
             padding: 0;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
+            width: 52px;
+            height: 42px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #2c3e50;
+            color: #172033;
             transition: transform 0.15s ease, background-color 0.2s ease;
         }
         #music-toggle:hover {
-            transform: scale(1.06);
+            transform: scale(1.08);
         }
         #music-toggle:focus-visible,
         #music-volume:focus-visible {
@@ -93,55 +92,66 @@
         .volume-icon {
             position: relative;
             display: block;
-            width: 28px;
-            height: 28px;
+            width: 52px;
+            height: 40px;
         }
-        .speaker-body {
+        .speaker-box {
             position: absolute;
             left: 1px;
-            top: 9px;
-            width: 15px;
-            height: 11px;
+            top: 14px;
+            width: 10px;
+            height: 13px;
             background: currentColor;
-            clip-path: polygon(0 30%, 35% 30%, 100% 0, 100% 100%, 35% 70%, 0 70%);
+            border-radius: 3px 0 0 3px;
+        }
+        .speaker-cone {
+            position: absolute;
+            left: 9px;
+            top: 4px;
+            width: 20px;
+            height: 33px;
+            background: currentColor;
+            clip-path: polygon(0 31%, 100% 0, 100% 100%, 0 69%);
         }
         .sound-wave {
             position: absolute;
-            border-right: 2px solid currentColor;
+            border-right: 3px solid currentColor;
             border-radius: 0 50% 50% 0;
         }
         .wave-small {
-            left: 12px;
+            left: 23px;
+            top: 12px;
+            width: 10px;
+            height: 16px;
+        }
+        .wave-medium {
+            left: 21px;
             top: 7px;
-            width: 6px;
-            height: 14px;
+            width: 18px;
+            height: 26px;
         }
         .wave-large {
-            left: 11px;
-            top: 3px;
-            width: 12px;
-            height: 22px;
+            left: 19px;
+            top: 2px;
+            width: 28px;
+            height: 36px;
         }
-        .mute-mark {
+        .mute-slash {
             display: none;
             position: absolute;
-            left: 15px;
-            top: 8px;
-            width: 10px;
-            height: 12px;
-            background:
-                linear-gradient(45deg, transparent 44%, currentColor 45% 55%, transparent 56%),
-                linear-gradient(-45deg, transparent 44%, currentColor 45% 55%, transparent 56%);
+            left: 4px;
+            top: 19px;
+            width: 44px;
+            height: 3px;
+            border-radius: 3px;
+            background: currentColor;
+            transform: rotate(45deg);
         }
-        #music-toggle.muted .sound-wave {
-            display: none;
-        }
-        #music-toggle.muted .mute-mark {
+        #music-toggle.muted .mute-slash {
             display: block;
         }
         #music-toggle.playing {
-             background: #27ae60; color: white; border-color: #219d54;
-             animation: pulse 2s infinite;
+             color: #172033;
         }
         .volume-control {
             display: flex;
