@@ -262,6 +262,13 @@
             input.value = "";
         }
 
+        document.getElementById('chat-input').addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.isComposing) {
+                event.preventDefault();
+                sendChat();
+            }
+        });
+
         function receiveChat(msg) {
             addChatMessage(msg, false);
             const win = document.getElementById('chat-window');
@@ -377,13 +384,14 @@
             ctx.fillText(p2NameDisplay, botGatePos.x, botGatePos.y + (15 * (cellSize/40)));
 
             // Grila
-            ctx.beginPath(); ctx.strokeStyle = '#e0e0e0'; ctx.lineWidth = 1;
+            const scale = cellSize / 40;
+            ctx.beginPath(); ctx.strokeStyle = '#c4ced8'; ctx.lineWidth = Math.max(1.25, 1.5 * scale);
             for (let i = 0; i <= 8; i++) { const s = gridToPixel(i, 0); const e = gridToPixel(i, 12); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); }
             for (let i = 0; i <= 12; i++) { const s = gridToPixel(0, i); const e = gridToPixel(8, i); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); }
             ctx.stroke();
 
             // Contur
-            ctx.beginPath(); ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.strokeStyle = '#293848'; ctx.lineWidth = Math.max(2.5, 3.5 * scale);
             const tl = gridToPixel(0, 1); const bl = gridToPixel(0, 11);
             const tr = gridToPixel(8, 1); const br = gridToPixel(8, 11);
             const gL = gridToPixel(3,0).x; const gR = gridToPixel(5,0).x;
@@ -398,7 +406,7 @@
             visitedEdges.forEach(k => {
                 const p = k.split('-'); const p1 = p[0].split(','); const p2 = p[1].split(',');
                 const s = gridToPixel(p1[0], p1[1]); const e = gridToPixel(p2[0], p2[1]);
-                ctx.beginPath(); ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2; ctx.lineCap='round';
+                ctx.beginPath(); ctx.strokeStyle = '#263849'; ctx.lineWidth = Math.max(1.75, 2.4 * scale); ctx.lineCap='round';
                 ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); ctx.stroke();
             });
 
