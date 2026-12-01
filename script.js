@@ -269,8 +269,10 @@
             const btn = document.getElementById('chat-btn');
             if (win.style.display === 'flex') {
                 win.style.display = 'none';
+                btn.setAttribute('aria-expanded', 'false');
             } else {
                 win.style.display = 'flex';
+                btn.setAttribute('aria-expanded', 'true');
                 btn.classList.remove('has-new');
                 const msgs = document.getElementById('chat-messages');
                 msgs.scrollTop = msgs.scrollHeight;
